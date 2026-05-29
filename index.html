@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ASCII Art Generator</title>
+    <!-- https://codepen.io/Mikhail-Bespalov/full/JoPqYrz-->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header" aria-label="Application header">
+        <div>
+          <p class="eyebrow">Gerador de arte ASCII</p>
+          <h1>ASCII Art Generator</h1>
+        </div>
+        <div class="theme-actions">
+          <select id="theme" aria-hidden="true" tabindex="-1">
+            <option value="dark" selected>Escuro</option>
+            <option value="light">Claro</option>
+          </select>
+          <button
+            id="themeToggle"
+            class="theme-toggle"
+            type="button"
+            aria-label="Alternar tema"
+          >
+            <svg
+              class="theme-icon theme-icon-moon"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M12 3a6 6 0 0 0 9 7.4A9 9 0 1 1 12 3Z" />
+            </svg>
+            <svg
+              class="theme-icon theme-icon-sun"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+              />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="sidebar">
+          <section class="control-group global-settings">
+            <h3>Aparência</h3>
+            <div class="control">
+              <label for="ignoreWhite">Ignorar branco puro</label>
+              <input type="checkbox" id="ignoreWhite" checked />
+            </div>
+          </section>
+
+          <section class="control-group upload-group">
+            <h3>Imagem</h3>
+            <div class="control">
+              <input type="file" id="upload" accept="image/*" />
+            </div>
+          </section>
+
+          <section class="control-group image-processing">
+            <h3>Ajustes básicos</h3>
+            <div class="control">
+              <label for="asciiWidth">Largura</label>
+              <input
+                type="range"
+                id="asciiWidth"
+                min="20"
+                max="300"
+                value="150"
+              />
+              <span class="value-label" id="asciiWidthVal">100</span>
+            </div>
+            <div class="control">
+              <label for="brightness">Brilho</label>
+              <input
+                type="range"
+                id="brightness"
+                min="-100"
+                max="100"
+                value="0"
+              />
+              <span class="value-label" id="brightnessVal">0</span>
+            </div>
+            <div class="control">
+              <label for="contrast">Contraste</label>
+              <input
+                type="range"
+                id="contrast"
+                min="-100"
+                max="100"
+                value="0"
+              />
+              <span class="value-label" id="contrastVal">0</span>
+            </div>
+            <div class="control">
+              <label for="blur">Blur</label>
+              <input
+                type="range"
+                id="blur"
+                min="0"
+                max="10"
+                step="0.01"
+                value="0"
+              />
+              <span class="value-label" id="blurVal">0</span>
+            </div>
+            <div class="control">
+              <label for="invert">Inverter cores</label>
+              <input type="checkbox" id="invert" />
+            </div>
+          </section>
+
+          <section class="control-group dithering-settings">
+            <h3>Dithering</h3>
+            <div class="control">
+              <label for="dithering">Ativar dithering</label>
+              <input type="checkbox" id="dithering" checked />
+            </div>
+            <div class="control">
+              <label for="ditherAlgorithm">Algoritmo</label>
+              <select id="ditherAlgorithm">
+                <option value="floyd" selected>Floyd-Steinberg</option>
+                <option value="atkinson">Atkinson</option>
+                <option value="noise">Noise</option>
+                <option value="ordered">Ordered</option>
+              </select>
+            </div>
+          </section>
+
+          <section class="control-group charset-settings">
+            <h3>Caracteres</h3>
+            <div class="control">
+              <label for="charset">Conjunto</label>
+              <select id="charset">
+                <option value="detailed" selected>Detailed</option>
+                <option value="standard">Standard</option>
+                <option value="blocks">Blocks</option>
+                <option value="binary">Binary</option>
+                <option value="hex">Hex</option>
+                <option value="manual">Manual</option>
+              </select>
+            </div>
+            <div class="control" id="manualCharControl" style="display: none">
+              <label for="manualCharInput">Caractere manual</label>
+              <input type="text" id="manualCharInput" maxlength="1" value="0" />
+            </div>
+          </section>
+
+          <section class="control-group edge-detection-settings">
+            <h3>Contorno</h3>
+            <p>Escolha um método de detecção.</p>
+            <div class="control">
+              <input
+                type="radio"
+                name="edgeMethod"
+                id="edgeNone"
+                value="none"
+                checked
+              />
+              <label for="edgeNone">Sem contorno</label>
+            </div>
+            <div class="control">
+              <input
+                type="radio"
+                name="edgeMethod"
+                id="edgeSobel"
+                value="sobel"
+              />
+              <label for="edgeSobel">Sobel</label>
+            </div>
+            <div class="control">
+              <input type="radio" name="edgeMethod" id="edgeDoG" value="dog" />
+              <label for="edgeDoG">DoG</label>
+            </div>
+            <div
+              class="control"
+              id="sobelThresholdControl"
+              style="display: none"
+            >
+              <label for="edgeThreshold">Limiar Sobel</label>
+              <input
+                type="range"
+                id="edgeThreshold"
+                min="0"
+                max="255"
+                value="100"
+              />
+              <span class="value-label" id="edgeThresholdVal">100</span>
+            </div>
+            <div class="control" id="dogThresholdControl" style="display: none">
+              <label for="dogEdgeThreshold">Limiar DoG</label>
+              <input
+                type="range"
+                id="dogEdgeThreshold"
+                min="0"
+                max="255"
+                value="100"
+              />
+              <span class="value-label" id="dogEdgeThresholdVal">100</span>
+            </div>
+          </section>
+
+          <section class="control-group display-settings">
+            <h3>Visualização</h3>
+            <div class="control">
+              <label for="zoom">Zoom</label>
+              <input type="range" id="zoom" min="20" max="600" value="100" />
+              <span class="value-label" id="zoomVal">100</span>
+            </div>
+          </section>
+
+          <section class="control-group misc-settings">
+            <div class="control">
+              <button id="reset">Restaurar ajustes</button>
+            </div>
+          </section>
+        </aside>
+
+        <main class="main-content">
+          <div class="preview-toolbar" aria-label="Preview actions">
+            <div>
+              <p class="eyebrow">Preview</p>
+              <h2>Arte gerada</h2>
+            </div>
+            <div class="actions">
+              <button id="copyBtn" type="button">Copiar</button>
+              <button id="downloadBtn" type="button">Baixar PNG</button>
+            </div>
+          </div>
+          <div class="preview-frame">
+            <pre id="ascii-art"></pre>
+          </div>
+        </main>
+      </div>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite">
+      <span class="toast-icon" aria-hidden="true"></span>
+      <span id="toastMessage"></span>
+    </div>
+    <canvas id="canvas" style="display: none"></canvas>
+  </body>
+</html>
